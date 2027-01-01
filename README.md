@@ -1,8 +1,5 @@
-# Quarantine Hotel
-
-لعبة مصاوبة بـ Godot.
-
 ## كيفاش تلعبها
-1. تيليشارجي المشروع
-2. حلو فـ Godot
-3. ورك على F5
+1. تيليشارجي Quarantine_Hotel_v88.zip
+2. فك الضغط (Extract)
+3. حل المشروع فـ Godot
+4. ورك على F5
