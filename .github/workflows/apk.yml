@@ -1,0 +1,28 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build APK
+        shell: bash
+        run: |
+          command -v unzip || (apt-get update && apt-get install -y unzip)
+          unzip -q -o *.zip -d game
+          cd "$(dirname "$(find game -name project.godot | head -n 1)")"
+          mkdir -p ~/.config ~/.local/share/godot/export_templates build
+          cp -r /root/.config/godot ~/.config/
+          ln -s /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/4.3.stable
+          if ! grep -qs 'platform="Android"' export_presets.cfg; then
+            printf '[preset.0]\nname="Android"\nplatform="Android"\nrunnable=true\nexport_filter="all_resources"\n[preset.0.options]\npackage/unique_name="com.laaboudi.quarantinehotel"\narchitectures/arm64-v8a=true\n' > export_presets.cfg
+          fi
+          grep -q import_etc2_astc project.godot || printf '\n[rendering]\ntextures/vram_compression/import_etc2_astc=true\n' >> project.godot
+          godot --headless --import || true
+          godot --headless --export-debug Android "$PWD/build/game.apk"
+          cp build/game.apk "$GITHUB_WORKSPACE/game.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: game.apk
